@@ -22,7 +22,7 @@ from eitbench.solvers.tv import LBFGSBTVSolver
 from eitbench.algorithms.lbfgsb_tv import LBFGSBTV
 from eitbench.algorithms.calibration import calibrate
 assert library.describe()['algorithm_id'] == 'lbfgsb_tv'
-assert library.list_algorithms() == ['lbfgsb_tv']
+assert {'lbfgsb_tv', 'tikhonov', 'mlp_direct'} <= set(library.list_algorithms())
 assert library.prepare_config().name == 'lbfgsb_tv'
 """
     environment = os.environ.copy()

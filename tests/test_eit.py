@@ -215,7 +215,7 @@ def test_budget_intersection_and_discovery():
         config.run_controls.max_iterations == 2
         and config.run_controls.max_forward_calls == 10
     )
-    assert eit.list_algorithms() == ["lbfgsb_tv"]
+    assert eit.list_algorithms()[0] == "lbfgsb_tv"
     assert (
         eit.describe(variant="continuum")["default_parameters"]["variant"]
         == "continuum"

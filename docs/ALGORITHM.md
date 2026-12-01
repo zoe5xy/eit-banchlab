@@ -1,6 +1,6 @@
 # EIT algorithm and discrete derivatives
 
-The public reconstruction algorithm is `lbfgsb_tv`: P1 FEM + exact discrete adjoint + bounded L-BFGS-B + smoothed isotropic TV. Boundary-model choices (`cem`, `continuum`) and data modes (`difference`, `absolute`) are settings of this one non-learning method.
+This document describes the original `lbfgsb_tv` baseline, which combines P1 FEM, a discrete adjoint, bounded L-BFGS-B and smoothed isotropic TV. It also defines the shared boundary models (`cem`, `continuum`) and inversion modes (`difference`, `absolute`). [Additional implemented methods](RECONSTRUCTION_METHODS.md)
 
 Classical background: [Jin & Maass (2012)](https://doi.org/10.1051/cocv/2011193) and [Gehre, Jin & Lu (2014)](https://arxiv.org/abs/1312.1390). The particular normalization, calibration procedure, geometry, thickness treatment, and default hyperparameters describe this implementation, rather than a parameter-for-parameter reproduction of either publication.
 

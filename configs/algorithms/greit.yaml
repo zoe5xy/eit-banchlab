@@ -1,0 +1,10 @@
+name: greit
+parameters:
+  variant: cem
+  mode: difference
+  alpha: 0.02
+  training_samples: 128
+  target_radius_fraction: 0.055
+  seed: 2024
+run_controls:
+  max_iterations: 1

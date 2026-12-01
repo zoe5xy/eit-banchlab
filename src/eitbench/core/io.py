@@ -22,7 +22,7 @@ PUBLIC_FIELDS = (
     "background_conductivity_S_m",
     "case_id",
 )
-OPTIONAL_FIELDS = ("data_kind",)
+OPTIONAL_FIELDS = ("data_kind", "conductivity_truth_S_m")
 MESH_FIELDS = ("nodes", "triangles", "boundary_edges", "electrode_ids")
 
 
@@ -66,7 +66,7 @@ def validate_data(mesh, data):
     bg = data["background_conductivity_S_m"]
     if bg.shape != () or not np.isfinite(bg) or bg <= 0:
         raise ValueError("positive finite scalar background required")
-    for name in ("case_id", *OPTIONAL_FIELDS):
+    for name in ("case_id", "data_kind"):
         if name in data:
             value = data[name]
             if (
@@ -75,6 +75,14 @@ def validate_data(mesh, data):
                 or not str(value.item()).strip()
             ):
                 raise ValueError(name + " must be a nonempty scalar string")
+    truth = data.get("conductivity_truth_S_m")
+    if truth is not None and (
+        truth.dtype.kind not in "iuf"
+        or truth.shape != (len(fresh.nodes),)
+        or not np.isfinite(truth).all()
+        or np.any(truth <= 0)
+    ):
+        raise ValueError("conductivity_truth_S_m must contain positive finite nodal values")
     return fresh
 
 

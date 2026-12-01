@@ -1,0 +1,13 @@
+name: deep_dbar
+parameters:
+  variant: cem
+  mode: difference
+  scattering_radius: 2.8
+  spectral_half_grid: 5
+  scattering_cap: 8.0
+  training_samples: 24
+  image_size: 24
+  channels: 8
+  seed: 2024
+run_controls:
+  max_iterations: 20

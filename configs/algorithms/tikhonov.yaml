@@ -1,0 +1,8 @@
+name: tikhonov
+parameters:
+  variant: cem
+  mode: difference
+  alpha: 0.02
+  prior: noser
+run_controls:
+  max_iterations: 1

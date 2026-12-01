@@ -1,0 +1,7 @@
+name: landweber
+parameters:
+  variant: cem
+  mode: difference
+  relaxation: 1.0
+run_controls:
+  max_iterations: 30

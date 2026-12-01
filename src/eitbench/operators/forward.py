@@ -157,6 +157,43 @@ class ForwardModel:
             raise FloatingPointError("nonfinite FEM adjoint or gradient")
         return gradient, adjoint
 
+    def conductivity_jacobian(self, state, lu, mask):
+        """Return dV/dsigma at mesh nodes, in the row order of voltages[mask]."""
+        state = _real_array(state, "FEM state")
+        mask = np.asarray(mask)
+        if state.shape != self.rhs.shape:
+            raise ValueError("FEM state must match the protocol")
+        if (
+            mask.dtype.kind != "b"
+            or mask.shape != (len(self.measurement), self.currents.shape[1])
+            or not mask.any()
+        ):
+            raise ValueError("measurement mask must be nonempty boolean [Q,P]")
+        channels, patterns = np.nonzero(mask)
+        observed, channel_indices = np.unique(channels, return_inverse=True)
+        if self.ledger is not None:
+            self.ledger.charge("adjoint")
+        adjoint = lu.solve(self.observation[observed].T, trans="T")
+        triangles, basis = self.mesh.triangles, self.mesh.grad
+        drive = np.einsum("tip,tid->tdp", state[: self.n][triangles], basis)
+        sense = np.einsum("tiq,tid->tdq", adjoint[: self.n][triangles], basis)
+        scale = -self.thickness * self.mesh.area[:, None] / 3
+        jacobian = np.zeros((len(channels), self.n))
+        for start in range(0, len(channels), 64):
+            if self.ledger is not None:
+                self.ledger.check()
+            rows = slice(start, start + 64)
+            element = scale * np.einsum(
+                "tdm,tdm->tm",
+                drive[:, :, patterns[rows]],
+                sense[:, :, channel_indices[rows]],
+            )
+            for node in triangles.T:
+                np.add.at(jacobian[rows].T, node, element)
+        if not np.isfinite(jacobian).all():
+            raise FloatingPointError("nonfinite FEM conductivity Jacobian")
+        return jacobian
+
     def contact_log_gradient(self, state, adjoint):
         state = _real_array(state, "FEM state")
         adjoint = _real_array(adjoint, "FEM adjoint")

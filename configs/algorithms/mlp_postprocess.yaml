@@ -1,0 +1,11 @@
+name: mlp_postprocess
+parameters:
+  variant: cem
+  mode: difference
+  training_samples: 128
+  hidden_units: 48
+  tikhonov_alpha: 0.02
+  check_data_consistency: true
+  seed: 2024
+run_controls:
+  max_iterations: 100

@@ -10,7 +10,7 @@ The original EIT material declares that its FEM, CEM, continuum boundary model, 
 
 ## Adaptation boundaries
 
-The mathematical reconstruction remains one method: `lbfgsb_tv`. CEM/continuum and difference/absolute are its boundary and data-objective settings. The organized library separates case validation and I/O, finite-element physics, calibration, bounded optimization, configuration/discovery, work budgets, evaluation, and result artifacts.
+The supplied reconstruction is available as `lbfgsb_tv`, with CEM/continuum and difference/absolute presets. The additional classical and learning baselines are local Python implementations informed by the 2024 review. They reuse the library's mesh, physics, calibration and benchmarking interfaces. The GREIT-style method and the supervised MLPs fit protocol-specific parameters from generated FEM pairs. The neural prior fits each case through its own forward model. [Method sources and scope](RECONSTRUCTION_METHODS.md)
 
 The `eitbench` package has independent imports and includes the physical kernel it needs. It does not import sibling USCT, FTTT, or framework packages. The independent-folder check and validation evidence are described in [VALIDATION.md](VALIDATION.md).
 

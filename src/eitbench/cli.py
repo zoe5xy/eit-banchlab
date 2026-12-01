@@ -30,6 +30,7 @@ def main(argv=None):
     execution.add_argument("--preview", action="store_true")
     batch = commands.add_parser("suite")
     batch.add_argument("--cases", required=True, nargs="+", type=Path)
+    batch.add_argument("--algorithm", choices=list_algorithms())
     batch.add_argument("--config", type=Path)
     batch.add_argument("--out", required=True, type=Path)
     batch.add_argument("--preview", action="store_true")
@@ -82,7 +83,11 @@ def main(argv=None):
             exit_code = 2 if result.status == "numerical_error" else 0
         elif args.command == "suite":
             value = suite(
-                args.cases, config=args.config, out=args.out, preview=args.preview
+                args.cases,
+                algorithm=args.algorithm,
+                config=args.config,
+                out=args.out,
+                preview=args.preview,
             )
             exit_code = 2 if any(r["status"] == "numerical_error" for r in value) else 0
         elif args.command == "bench":

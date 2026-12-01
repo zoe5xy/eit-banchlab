@@ -23,7 +23,7 @@ def run(
     algorithm="lbfgsb_tv", *, case, config=None, out=None, host_caps=None, preview=False
 ):
     method = get_algorithm(algorithm)
-    resolved = prepare_config(config, host_caps=host_caps)
+    resolved = prepare_config(config, host_caps=host_caps, algorithm=algorithm)
     case = _admit_case(case)
     target = Path(out).resolve() if out is not None else None
     if target is not None:
@@ -54,11 +54,10 @@ def run(
     return result
 
 
-def suite(
-    cases, *, algorithm="lbfgsb_tv", config=None, out, preview=False, host_caps=None
-):
+def suite(cases, *, algorithm=None, config=None, out, preview=False, host_caps=None):
+    resolved = prepare_config(config, host_caps=host_caps, algorithm=algorithm)
+    algorithm = resolved.name
     get_algorithm(algorithm)
-    resolved = prepare_config(config, host_caps=host_caps)
     if isinstance(cases, (str, Path)):
         raise ValueError("cases must be a sequence of case objects or paths")
     admitted = [_admit_case(source) for source in cases]
@@ -116,7 +115,7 @@ def bench(suite_config, *, out, preview=False):
         config = path.parent / config
     return suite(
         [path.parent / p for p in cases],
-        algorithm=specification.get("algorithm", "lbfgsb_tv"),
+        algorithm=specification.get("algorithm"),
         config=config,
         out=out,
         preview=preview,

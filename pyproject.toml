@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "eit-benchlab"
 version = "0.1.0"
-description = "Electrical impedance tomography with P1 FEM, discrete adjoints and TV reconstruction"
+description = "Electrical impedance tomography benchmark for classical and learning-based reconstruction"
 readme = "README.md"
 license = {text = "See LICENSE and THIRD_PARTY_NOTICES.md for component-specific notices."}
 requires-python = ">=3.10"
@@ -19,6 +19,7 @@ dependencies = [
 
 [project.optional-dependencies]
 viz = ["pillow>=10"]
+deep = ["torch>=2.2"]
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.scripts]

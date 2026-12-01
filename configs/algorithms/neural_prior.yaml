@@ -1,0 +1,10 @@
+name: neural_prior
+parameters:
+  variant: cem
+  mode: difference
+  alpha: 0.003
+  hidden_units: 32
+  fourier_features: 12
+  seed: 2024
+run_controls:
+  max_iterations: 60

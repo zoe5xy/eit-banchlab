@@ -1,0 +1,7 @@
+name: backprojection
+parameters:
+  variant: cem
+  mode: difference
+  gain: 1.0
+run_controls:
+  max_iterations: 1

@@ -19,8 +19,10 @@ Cases are read from NPZ (with `allow_pickle=False`) or HDF5. The public case fie
 | `contact_impedance_ohm_m2` | scalar or `[L]` | Positive physical contact-impedance initial values in Ω·m² |
 | `background_conductivity_S_m` | scalar | Positive background calibration initial value in S/m |
 | `case_id` | scalar string | Case identifier; must be unique within a suite |
+| `data_kind` | optional scalar string | Provenance label such as `synthetic` or `experimental` |
+| `conductivity_truth_S_m` | optional `[N]` | Positive quantitative ground truth at reconstruction mesh nodes in S/m, used for evaluation |
 
-The source NPZ files also include the optional scalar string `data_kind="experimental"`, which is retained by the public loader/save interface when present. Other extra source annotations need not survive a load/save cycle. HDF5 cases written by `save_case` carry the schema attribute `eitbench.case.v1`.
+The public loader preserves optional fields when present. HDF5 cases written by `save_case` carry the schema attribute `eitbench.case.v1`. The independent-mesh disk example includes nodal ground truth. [Synthetic case generator](../src/eitbench/data/synthetic.py)
 
 The loader validates finite real-valued arrays, index types and ranges, mesh exterior consistency, nondegenerate triangles, finite positive physical parameters, protocol compatibility, balanced currents, gauge-invariant measurements, matching voltage dimensions, and a nonempty Boolean mask. Reference measurements are required for reference-only calibration in both inversion modes.
 
@@ -76,6 +78,8 @@ The supplied conversion utility is optional; ordinary reconstruction uses the bu
 `conductivity_image_S_m[128,128]` is a linear interpolation for display. Columns progress from low to high x and rows from high to low y. Values outside the interpolation domain are zero; `domain_mask` is the authoritative valid-region mask. Domain-exterior zeros are not zero-conductivity estimates.
 
 The separate `run.json` stores the exact configuration, calibration status and fitted values, target optimization state and history, budgets/work, code and input hashes, and versions. `metrics.json` reports masked voltage errors, conductivity extrema, and the optimizer-success flag. Missing `result.h5` means no valid target reconstruction was retained, for example when a budget was exhausted during reference calibration; consult `run.json` rather than treating the background as an output reconstruction.
+
+When the case supplies `conductivity_truth_S_m`, the result HDF5 includes the truth, and `metrics.json` and `eit evaluate` also provide an unweighted nodal conductivity RMSE in S/m and relative L2 error. Photo-only KIT4 cases provide voltage-domain metrics and conductivity extrema.
 
 Normally the objective is normalized by the squared norm of its retained measurements. For zero or tiny difference data (squared norm below `1e-24`), it falls back to the reference voltage squared norm on the same retained channels. This makes an unchanged target a valid case. `run.json` records the selected normalization in `metadata.voltage_normalization_source` (`measurement` or `reference`). This masked fallback differs from calibration, which fits the complete reference voltage array. If both candidate norms are tiny or nonfinite, the case is rejected for normalized inversion.
 

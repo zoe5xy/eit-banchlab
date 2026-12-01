@@ -321,7 +321,7 @@ def test_cli_discovery_inspection_and_portable_yaml_benchmark(case, tmp_path):
     )
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
-    assert cli_json(elsewhere, "list-algorithms") == ["lbfgsb_tv"]
+    assert cli_json(elsewhere, "list-algorithms") == eit.list_algorithms()
     described = cli_json(elsewhere, "list", "--json")
     assert described[0]["algorithm_id"] == "lbfgsb_tv"
     inspected = cli_json(elsewhere, "inspect", "--case", str(project / "case.h5"))

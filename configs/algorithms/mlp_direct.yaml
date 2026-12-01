@@ -1,0 +1,9 @@
+name: mlp_direct
+parameters:
+  variant: cem
+  mode: difference
+  training_samples: 128
+  hidden_units: 48
+  seed: 2024
+run_controls:
+  max_iterations: 100

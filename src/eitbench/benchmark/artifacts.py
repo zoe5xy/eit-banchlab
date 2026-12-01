@@ -50,6 +50,7 @@ def input_fingerprint(case):
 def save_result(out, case, config, result, *, preview=False):
     metrics = {}
     files = {}
+    truth = case.data.get("conductivity_truth_S_m")
     if result.conductivity_S_m is not None:
         sigma = result.conductivity_S_m
         if (
@@ -86,6 +87,8 @@ def save_result(out, case, config, result, *, preview=False):
                 conductivity_image_S_m=image,
                 domain_mask=mask,
             )
+            if truth is not None:
+                arrays["conductivity_truth_S_m"] = truth
             for key, value in arrays.items():
                 h.create_dataset(key, data=value)
         temporary.replace(out / "result.h5")
@@ -96,6 +99,7 @@ def save_result(out, case, config, result, *, preview=False):
             case.data["voltages_V"],
             case.data["reference_voltages_V"],
             case.data["measurement_mask"],
+            truth=truth,
         )
         files["result"] = "result.h5"
         if preview:
@@ -111,10 +115,12 @@ def save_result(out, case, config, result, *, preview=False):
                 # An optional display step must not destroy numerical evidence.
                 result.metadata["preview_error"] = f"{type(exc).__name__}: {exc}"
     metrics.update(optimizer_success=result.optimization.get("success", False))
+    if config.name != "lbfgsb_tv":
+        metrics["reconstruction_success"] = result.status in {"completed", "converged"}
     write_json(out / "metrics.json", metrics)
     record = dict(
         schema="eitbench.run.v1",
-        algorithm="lbfgsb_tv",
+        algorithm=config.name,
         case_id=case.case_id,
         data_kind=str(case.data["data_kind"].item())
         if "data_kind" in case.data
@@ -126,8 +132,16 @@ def save_result(out, case, config, result, *, preview=False):
         optimization=result.optimization,
         work=result.work,
         metadata=result.metadata,
-        budget_scope="calibration + baseline + target reconstruction; batched RHS per call",
-        checkpoint_policy="only complete optimizer-accepted iterates; calibration-only is not a reconstruction",
+        budget_scope=(
+            "calibration + baseline + target reconstruction; batched RHS per call"
+            if config.name == "lbfgsb_tv"
+            else "calibration + baseline + any training + target reconstruction; batched RHS per call"
+        ),
+        checkpoint_policy=(
+            "only complete optimizer-accepted iterates; calibration-only is not a reconstruction"
+            if config.name == "lbfgsb_tv"
+            else "only complete accepted target estimates with matching FEM voltages; calibration-only is not a reconstruction"
+        ),
         input=input_fingerprint(case),
         versions={
             name: importlib.metadata.version(name)

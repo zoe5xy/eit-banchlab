@@ -3,11 +3,13 @@ import h5py
 import numpy as np
 
 
-def measurement_metrics(conductivity, predicted, baseline, observed, reference, mask):
+def measurement_metrics(
+    conductivity, predicted, baseline, observed, reference, mask, *, truth=None
+):
     difference = observed - reference
     residual = (predicted - baseline - difference)[mask]
     dn, an = np.linalg.norm(difference[mask]), np.linalg.norm(observed[mask])
-    return dict(
+    metrics = dict(
         conductivity_ground_truth_available=False,
         image_metrics_reason="Experimental photos are not quantitative conductivity truth.",
         n_measurements=int(mask.sum()),
@@ -21,6 +23,17 @@ def measurement_metrics(conductivity, predicted, baseline, observed, reference, 
         conductivity_min_S_m=float(conductivity.min()),
         conductivity_max_S_m=float(conductivity.max()),
     )
+    if truth is not None:
+        error = conductivity - truth
+        metrics.update(
+            conductivity_ground_truth_available=True,
+            image_metrics_reason="Compared with supplied quantitative nodal conductivity.",
+            conductivity_rmse_S_m=float(np.sqrt(np.mean(error**2))),
+            conductivity_relative_l2_error=float(
+                np.linalg.norm(error) / np.linalg.norm(truth)
+            ),
+        )
+    return metrics
 
 
 def evaluate(run_dir):
@@ -37,5 +50,8 @@ def evaluate(run_dir):
                     "reference_voltages_V",
                     "measurement_mask",
                 )
-            )
+            ),
+            truth=h["conductivity_truth_S_m"][()]
+            if "conductivity_truth_S_m" in h
+            else None,
         )
